@@ -88,7 +88,7 @@ describe('progress', () => {
   test('the seller’s step shows the NX lock once seen, of its Nexus confirmations', () => {
     // The BTC lock is past its target: what is waited on is the NX lock.
     progress(status({ confirmations: { funding: 167, lockSpend: null, cancelSpend: null, nexLock: 1 } }));
-    expect(current()).toMatch(/^2Seller locks NEXNEX lock: 1 of 2 Nexus confirmations\.$/);
+    expect(current()).toMatch(/^2Seller locks NXNX lock: 1 of 2 Nexus confirmations\.$/);
   });
 
   test('before the NX lock, the BTC lock’s confirmations stop at their target', () => {

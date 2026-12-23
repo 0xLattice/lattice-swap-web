@@ -467,7 +467,7 @@ describe('restore', () => {
     await screen.findByText('Lock your BTC', {}, WAIT);
     // The NX that arrives, as Review's "You get": the lock less the claim's fee.
     const get = nx(costs(call('decodeOffer', w.offer), sats('0.01'), null).receive);
-    expect(get).toBe('0.4999');
+    expect(get).toBe('499,900');
     expect(screen.getByRole('heading', { name: `0.01000000 BTC → ${get} NX` })).toBeTruthy();
     tab(/^Wallet/);
     expect(screen.getByText(address)).toBeTruthy();
