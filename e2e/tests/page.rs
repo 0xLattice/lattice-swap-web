@@ -636,12 +636,7 @@ fn the_page_swaps() {
     assert_eq!(page.alerts(), Vec::<&str>::new());
     assert_eq!(
         page.steps(),
-        [
-            "Lock your BTC",
-            "Seller locks NX",
-            "Finish",
-            "NX received"
-        ]
+        ["Lock your BTC", "Seller locks NX", "Finish", "NX received"]
     );
     // "X NX is in your address · N Nexus confirmations.", X the NX that
     // arrives, the lock less the claim's fee: N rises, to "3+" once done.
