@@ -1,7 +1,7 @@
 {
   "name": "lattice-swap-web",
   "version": "0.1.0",
-  "description": "The browser buyer UI for NEX<->BTC atomic swaps",
+  "description": "The browser buyer UI for NX<->BTC atomic swaps",
   "license": "MIT",
   "private": true,
   "type": "module",

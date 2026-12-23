@@ -579,17 +579,24 @@ fn bounds(world: &World, max_t1: u16) -> Value {
     })
 }
 
-/// `base` units as the page shows NEX (`nex` in src/format.ts): six
-/// places, trailing zeros dropped.
-fn nex(base: u64) -> String {
-    let text = format!("{}.{:06}", base / 1_000_000, base % 1_000_000);
-    text.trim_end_matches('0').trim_end_matches('.').to_string()
+/// `amount` NX as the page shows it (`nx` in src/format.ts): with thousands
+/// separators.
+fn nx(amount: u64) -> String {
+    let digits = amount.to_string();
+    let mut text = String::new();
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i) % 3 == 0 {
+            text.push(',');
+        }
+        text.push(digit);
+    }
+    text
 }
 
 const DEADLINE: Duration = Duration::from_secs(900);
 
 /// The page takes the offer, funded from the address it shows, and swaps:
-/// it steps through the lock, the seller's lock, the finish and the NEX
+/// it steps through the lock, the seller's lock, the finish and the NX
 /// received, its Nexus confirmations rising, to "Swap again".
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE, LATTICE_SWAP and the page's wasm and Chromium"]
@@ -614,11 +621,11 @@ fn the_page_swaps() {
         }
         seller_done = seller_done.or(seller.0.try_wait().unwrap());
         let paced = page.read().iter().any(|line| {
-            line["step"] == "NEX received"
-                || (line["step"] == "Seller locks NEX"
-                    && line["detail"].as_str().unwrap().starts_with("NEX lock:"))
+            line["step"] == "NX received"
+                || (line["step"] == "Seller locks NX"
+                    && line["detail"].as_str().unwrap().starts_with("NX lock:"))
         });
-        if change.is_none() && page.steps().contains(&"Seller locks NEX") {
+        if change.is_none() && page.steps().contains(&"Seller locks NX") {
             change = Some(world.received(&wallet));
         }
         world.mine(false, paced, true);
@@ -631,19 +638,19 @@ fn the_page_swaps() {
         page.steps(),
         [
             "Lock your BTC",
-            "Seller locks NEX",
+            "Seller locks NX",
             "Finish",
-            "NEX received"
+            "NX received"
         ]
     );
-    // "X NEX is in your address · N Nexus confirmations.", X the NEX that
+    // "X NX is in your address · N Nexus confirmations.", X the NX that
     // arrives, the lock less the claim's fee: N rises, to "3+" once done.
     let arrived = format!(
-        "{} NEX is in your address · ",
-        nex(NEX_AMOUNT - world.nex_fee)
+        "{} NX is in your address · ",
+        nx(NEX_AMOUNT - world.nex_fee)
     );
     let depths: Vec<String> = page
-        .details("NEX received")
+        .details("NX received")
         .iter()
         .map(|detail| {
             assert!(detail.starts_with(&arrived), "{detail}");
@@ -685,7 +692,7 @@ fn the_page_swaps() {
     assert!(board.board.offers().is_empty());
 }
 
-/// The seller goes once its NEX is locked: as time passes the page shows
+/// The seller goes once its NX is locked: as time passes the page shows
 /// the refund, then the BTC back in its wallet.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE, LATTICE_SWAP and the page's wasm and Chromium"]
@@ -693,18 +700,18 @@ fn the_page_refunds_when_the_seller_goes() {
     let world = World::new();
     let (relay, _board) = relay();
     // Two Nexus confirmations with Nexus mined only as its pool fills: the
-    // NEX lock stays one deep, so the page never signs the redeem. A t2
+    // NX lock stays one deep, so the page never signs the redeem. A t2
     // wide enough for the refund to confirm, read on the page's 10 s poll.
     let (mut seller, swap_id, seller_out) = world.offer(&relay, 24, 40, 2);
     let (mut page, wallet) = Page::open(&world, &relay, "refunds", bounds(&world, 24));
     let deadline = Instant::now() + DEADLINE;
     // Until the seller waits for the redeem signature, and the page shows
-    // its NEX lock one deep.
-    let one_deep = "NEX lock: 1 of 2 Nexus confirmations.";
+    // its NX lock one deep.
+    let one_deep = "NX lock: 1 of 2 Nexus confirmations.";
     while world.seller_state(&swap_id) != "AwaitRedeemSignature"
-        || !page.details("Seller locks NEX").contains(&one_deep)
+        || !page.details("Seller locks NX").contains(&one_deep)
     {
-        assert!(Instant::now() < deadline, "the NEX lock timed out");
+        assert!(Instant::now() < deadline, "the NX lock timed out");
         page.read();
         world.mine(false, false, true);
         thread::sleep(Duration::from_millis(400));
@@ -728,8 +735,8 @@ fn the_page_refunds_when_the_seller_goes() {
     page.read();
     assert!(ended, "the page failed: {:?}", page.shown);
     assert_eq!(page.alerts(), Vec::<&str>::new());
-    assert_eq!(page.steps(), ["Lock your BTC", "Seller locks NEX"]);
-    assert_eq!(page.details("Seller locks NEX").last(), Some(&one_deep));
+    assert_eq!(page.steps(), ["Lock your BTC", "Seller locks NX"]);
+    assert_eq!(page.details("Seller locks NX").last(), Some(&one_deep));
     assert_eq!(
         page.boxes(),
         [

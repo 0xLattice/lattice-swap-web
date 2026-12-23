@@ -30,10 +30,10 @@ export const unfinished = (status: Status) =>
   status.outcome === null && status.step !== 'offer-gone' && status.step !== 'cancelled';
 
 /** A refusal of the engine's, which names the CLI's flags, in the page's
- * words: mainnet NEX for test BTC, refused unless the policy opts in. */
+ * words: mainnet NX for test BTC, refused unless the policy opts in. */
 export function readable(message: string): string {
-  const test = /^refused: mainnet NEX for (\S+) BTC/.exec(message);
-  return test === null ? message : `Refused: this offer trades real NEX for ${test[1]} BTC, which is worth nothing.`;
+  const test = /^refused: mainnet (?:NX|NEX) for (\S+) BTC/.exec(message);
+  return test === null ? message : `Refused: this offer trades real NX for ${test[1]} BTC, which is worth nothing.`;
 }
 
 export interface OffersState {
@@ -114,7 +114,7 @@ export function App({ config }: { config: AppConfig }) {
 
   /** The swap the store holds that has not ended, carried on: the one
    * running if any; else one punished, which its resume has ask the
-   * seller for `s` once more and claim the NEX with it; else one prepared
+   * seller for `s` once more and claim the NX with it; else one prepared
    * and waiting for funds. */
   async function resume(w: Wallet) {
     const running = await w.running();
@@ -474,7 +474,7 @@ export function App({ config }: { config: AppConfig }) {
           {tab('settings', 'Settings')}
           {active && screen !== 'status' && (
             <button type="button" class="tab running" onClick={() => setScreen('status')}>
-              {status.step === 'asking' ? 'Swap · asking the seller' : status.step === 'received' ? 'Swap · NEX received' : status.running ? 'Swap · running' : 'Swap · waiting for funds'}
+              {status.step === 'asking' ? 'Swap · asking the seller' : status.step === 'received' ? 'Swap · NX received' : status.running ? 'Swap · running' : 'Swap · waiting for funds'}
             </button>
           )}
         </div>

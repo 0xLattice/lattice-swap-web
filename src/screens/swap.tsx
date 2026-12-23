@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { isCid } from 'lattice-swap-driver';
 import type { OffersState } from '../app';
 import { costs } from '../costs';
-import { bounded, btc, host, nex, parseBtc, refundAfter } from '../format';
+import { bounded, btc, host, nx, parseBtc, refundAfter } from '../format';
 import type { Balance, Listed } from '../types';
 import { Row } from './ui';
 
@@ -119,13 +119,13 @@ export function SwapForm(props: {
           <span class="label">You get</span>
           <div class="amount">
             <span class="big" data-testid="quote">
-              {offer && inRange ? nex(costs(offer.offer, sats!, null).receive) : '0'}
+              {offer && inRange ? nx(costs(offer.offer, sats!, null).receive) : '0'}
             </span>
-            <span class="unit">NEX</span>
+            <span class="unit">NX</span>
           </div>
           {offer && (
             <button type="button" class="link small muted" aria-expanded={details} onClick={() => setDetails(!details)}>
-              1 NEX = {btc(offer.offer.quote.price)} BTC ·{' '}
+              1,000,000 NX = {btc(offer.offer.quote.price)} BTC ·{' '}
               {offer === offers.list[0] ? `best of ${offers.list.length}` : 'your pick'} {details ? '▴' : '▾'}
             </button>
           )}
@@ -143,7 +143,7 @@ export function SwapForm(props: {
         </div>
         <div class="field">
           <label for="to" class="label">
-            Send NEX to
+            Send NX to
           </label>
           <input
             id="to"

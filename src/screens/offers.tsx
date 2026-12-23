@@ -35,7 +35,7 @@ export function Offers({
           <table>
             <thead>
               <tr>
-                <th>Price per NEX</th>
+                <th>Price per 1,000,000 NX</th>
                 <th>You can pay</th>
                 <th>If it doesn’t finish</th>
                 <th>Relay</th>
@@ -69,7 +69,7 @@ export function Offers({
       )}
       <div class="box sell">
         <div class="grow">
-          <span class="strong">Sell NEX</span>
+          <span class="strong">Sell NX</span>
           <span class="small muted">
             Selling runs on an always-on computer: a seller must answer buyers and finish each swap on time. Run{' '}
             <code>lattice-swap offer --relay</code> and your offers appear here.

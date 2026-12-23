@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { about, costs, percent, sat } from '../costs';
-import { bounded, btc, nex, refundAfter } from '../format';
+import { bounded, btc, nx, refundAfter } from '../format';
 import type { Offer } from '../types';
 import { Row } from './ui';
 
@@ -44,7 +44,7 @@ export function Review(props: {
           {btc(sats)} BTC
         </Row>
         <Row label="You get" strong>
-          {nex(c.receive)} NEX
+          {nx(c.receive)} NX
         </Row>
         <Row label="To">
           <code class="break">{props.nexAddress}</code>
@@ -57,14 +57,14 @@ export function Review(props: {
         <Row label="Total from your wallet" strong>
           {withFee(sat(c.pay), `at least ${sat(c.pay)}`)}
         </Row>
-        <Row label="Nexus fee to claim the NEX">
-          {nex(c.claimFee)} NEX ({about(sat(c.claimFeeSats))})
+        <Row label="Nexus fee to claim the NX">
+          {nx(c.claimFee)} NX ({about(sat(c.claimFeeSats))})
         </Row>
-        <Row label="Offer price">{sat(c.price)} a NEX</Row>
+        <Row label="Offer price">{sat(c.price)} per 1,000,000 NX</Row>
         <Row label="Your price with fees" strong>
           {c.effective === null
-            ? 'no NEX: fees take it all'
-            : withFee(`${sat(c.effective)} a NEX`, `at least ${sat(c.effective)} a NEX`)}
+            ? 'no NX: fees take it all'
+            : withFee(`${sat(c.effective)} per 1,000,000 NX`, `at least ${sat(c.effective)} per 1,000,000 NX`)}
         </Row>
         <Row label="Fees" strong>
           {withFee(`${percent(c.feeShare)} of what you pay`, 'unknown')}

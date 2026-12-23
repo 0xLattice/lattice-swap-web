@@ -135,7 +135,7 @@ function directorySetting(network: string, publicDirectory: Directory): Director
 
 /** The policy `Buyer.prepare` takes for `btcAmount` sat at `price`: the
  * build's bounds, and `test_btc_for_mainnet_nex` on any network but
- * Bitcoin's, so the signet build takes mainnet NEX for its test coins, as
+ * Bitcoin's, so the signet build takes mainnet NX for its test coins, as
  * its swaps trade on mainnet's Nexus. Never on Bitcoin's: there it is
  * false, whatever the bounds say. */
 export function policyFor(config: AppConfig, btcAmount: number, price: number) {

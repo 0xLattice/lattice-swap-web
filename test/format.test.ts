@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { bounded, btc, duration, nex, nexFor, parseBtc, refundAfter } from '../src/format';
+import { bounded, btc, duration, nexFor, nx, parseBtc, refundAfter } from '../src/format';
 import { reminder } from '../src/download';
 import { offerFor } from '../src/offers';
 import type { Listed, Offer } from '../src/types';
@@ -7,8 +7,9 @@ import type { Listed, Offer } from '../src/types';
 test('amounts', () => {
   expect(btc(0)).toBe('0.00000000');
   expect(btc(123_456_789)).toBe('1.23456789');
-  expect(nex(250_000n)).toBe('0.25');
-  expect(nex(3_000_000n)).toBe('3');
+  expect(nx(100n)).toBe('100');
+  expect(nx(250_000n)).toBe('250,000');
+  expect(nx(3_000_000n)).toBe('3,000,000');
   expect(parseBtc('0.005')).toBe(500_000);
   expect(parseBtc('.1')).toBe(10_000_000);
   expect(parseBtc('1.000000001')).toBeNull();

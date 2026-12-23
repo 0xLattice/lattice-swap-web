@@ -46,13 +46,13 @@ const cappedFetch =
     return new Response(await capped(response, max), { status: response.status, statusText: response.statusText, headers: response.headers });
   };
 
-/** Cheapest NEX first. */
+/** Cheapest NX first. */
 export const byPrice = (a: Listed, b: Listed) => a.offer.quote.price - b.offer.quote.price;
 
 /** The offers `relay` lists for `network` and the Nexus of `genesis`,
- * cheapest NEX first, its list read up to `max` bytes. Left out: an offer `decodeOffer` refuses, one with an
+ * cheapest NX first, its list read up to `max` bytes. Left out: an offer `decodeOffer` refuses, one with an
  * amount JavaScript cannot hold exactly (above 2^53), which the driver
- * refuses too, any past the first MAX_OFFERS, one at a price of 0, whose NEX no swap can pay, and one
+ * refuses too, any past the first MAX_OFFERS, one at a price of 0, whose NX no swap can pay, and one
  * that names another relay: the swap runs through the relay the offer
  * names, which its seller does not sign, so `relay` could send the buyer
  * to one the buyer never chose. */
