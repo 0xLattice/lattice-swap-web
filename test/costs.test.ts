@@ -11,7 +11,8 @@ const offer = (price: number, btc_fee: number, nex_fee: number): Offer => ({
 });
 
 test('a tiny swap: the fees are most of the rate', () => {
-  // 8,000 sat at 1,000 sat a NEX locks 8 NEX; the claim keeps 0.001.
+  // 8,000 sat at 1,000 sat per 1,000,000 NX locks 8,000,000 NX; the claim
+  // keeps 1,000.
   const c = costs(offer(1_000, 1_800, 1_000), 8_000, 1_100);
   expect(c.pay).toBe(9_100);
   expect(c.receive).toBe(7_999_000n);
@@ -37,7 +38,7 @@ test('the lock fee unknown: only the swap’s own fees count', () => {
   expect(c.feeShare).toBeCloseTo(1 - 7_999 / 8_000);
 });
 
-test('no NEX left after the claim fee: no rate, all fees', () => {
+test('no NX left after the claim fee: no rate, all fees', () => {
   const c = costs(offer(1_000, 1_800, 1_000), 1, 1_100);
   expect(c.receive).toBe(0n);
   expect(c.effective).toBeNull();

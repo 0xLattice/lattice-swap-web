@@ -1,6 +1,6 @@
 import { received } from '../costs';
 import { reminder } from '../download';
-import { bounded, btc, nex, when } from '../format';
+import { bounded, btc, nx, when } from '../format';
 import type { Status } from '../types';
 import { Row } from './ui';
 
@@ -9,7 +9,7 @@ import { Row } from './ui';
 const confirmations = (n: number | null, of: number, chain = '') =>
   `${Math.min(n ?? 0, of)} of ${of} ${chain}confirmation${of === 1 ? '' : 's'}`;
 
-const STEPS = ['Lock your BTC', 'Seller locks NEX', 'Finish', 'NEX received'];
+const STEPS = ['Lock your BTC', 'Seller locks NX', 'Finish', 'NX received'];
 
 /** Which of the four steps the swap is on, from `status()`; null once it
  * left them, to a refund or another end. */
@@ -25,15 +25,15 @@ function detail(status: Status, at: number): string {
   const { funding, nexLock } = status.confirmations;
   if (at === 0) return funding === null ? 'Locking BTC from your wallet.' : 'Your lock is in the mempool, waiting for a block.';
   if (at === 1) {
-    if (nexLock !== null) return `NEX lock: ${confirmations(nexLock, status.nex_confirmations, 'Nexus ')}.`;
-    return `Your lock has ${confirmations(funding, status.btc_confirmations)}. Waiting for the seller to lock NEX on Nexus. Nothing to do.`;
+    if (nexLock !== null) return `NX lock: ${confirmations(nexLock, status.nex_confirmations, 'Nexus ')}.`;
+    return `Your lock has ${confirmations(funding, status.btc_confirmations)}. Waiting for the seller to lock NX on Nexus. Nothing to do.`;
   }
   if (at === 2) return 'Your browser completes the swap with the seller.';
   // The claim is in a block: counted as it deepens, not capped at what
   // the swap waits for. Once ended, the driver stops watching.
   const of = status.nex_confirmations;
   const depth = status.step === 'received' ? `${nexLock ?? 0}` : `${of}+`;
-  return `${nex(received(status.nex_amount, status.nex_fee))} NEX is in your address · ${depth} Nexus confirmation${depth === '1' ? '' : 's'}.`;
+  return `${nx(received(status.nex_amount, status.nex_fee))} NX is in your address · ${depth} Nexus confirmation${depth === '1' ? '' : 's'}.`;
 }
 
 function Deadlines({ status }: { status: Status }) {
@@ -63,9 +63,9 @@ function Deadlines({ status }: { status: Status }) {
 const ENDS: Record<string, string> = {
   aborted: 'Stopped before anything was at stake. Your BTC is in your wallet.',
   punished:
-    'The seller has your BTC and has not released your NEX: your refund did not confirm before the punish height, so the seller claimed the BTC lock.',
+    'The seller has your BTC and has not released your NX: your refund did not confirm before the punish height, so the seller claimed the BTC lock.',
   drained:
-    'The seller took your BTC and no NEX arrived: the NEX lock was already spent when your browser learned its key.',
+    'The seller took your BTC and no NX arrived: the NX lock was already spent when your browser learned its key.',
 };
 
 export function Progress(props: {
@@ -104,14 +104,14 @@ export function Progress(props: {
             {status.step === 'refunding'
               ? 'Refunding your BTC. Leave this page open until it confirms.'
               : status.step === 'asking'
-                ? 'Asking the seller to release your NEX. Leave this page open until it settles.'
+                ? 'Asking the seller to release your NX. Leave this page open until it settles.'
                 : 'Finishing your swap. Leave this page open until it settles.'}
           </span>
         </div>
       )}
       <div>
         <div class="label">Swap</div>
-        <h1>{`${btc(status.btc_amount)} BTC → ${nex(received(status.nex_amount, status.nex_fee))} NEX`}</h1>
+        <h1>{`${btc(status.btc_amount)} BTC → ${nx(received(status.nex_amount, status.nex_fee))} NX`}</h1>
         {status.nexAddress !== null && (
           <span class="small muted">
             To <code class="break">{status.nexAddress}</code>
@@ -123,7 +123,7 @@ export function Progress(props: {
         <div class="box strong-border inline">
           <span class="small grow">
             {/* Until the redeem is signed, a restored copy can only refund;
-                from then on a restored copy may claim the NEX instead. */}
+                from then on a restored copy may claim the NX instead. */}
             {status.step === 'swapping'
               ? 'If this browser’s data is lost, this file gets your BTC back.'
               : 'If this browser’s data is lost, this file finishes your swap.'}
@@ -154,9 +154,9 @@ export function Progress(props: {
 
       {status.step === 'asking' && (
         <div role="status" class="box strong-border">
-          <span class="strong">Asking the seller to release your NEX…</span>
+          <span class="strong">Asking the seller to release your NX…</span>
           <span class="small muted">
-            Your refund window passed and the seller claimed your BTC. If the seller locked NEX, it is still locked, and only you and the seller together can release it.
+            Your refund window passed and the seller claimed your BTC. If the seller locked NX, it is still locked, and only you and the seller together can release it.
           </span>
           {status.warning !== null && <span class="small muted">{bounded(status.warning)}</span>}
         </div>
@@ -187,7 +187,7 @@ export function Progress(props: {
           <span class="strong">{ENDS[status.outcome ?? ''] ?? `The swap ended: ${status.outcome}.`}</span>
           {status.outcome === 'punished' && (
             <span class="small muted">
-              If the seller locked NEX and it is still locked, only you and the seller together can release it: this page asks the seller again each time it opens.
+              If the seller locked NX and it is still locked, only you and the seller together can release it: this page asks the seller again each time it opens.
             </span>
           )}
           <div class="buttons">

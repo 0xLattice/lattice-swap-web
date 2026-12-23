@@ -1,6 +1,6 @@
 # lattice-swap-web
 
-The browser buyer UI for NEX<->BTC atomic swaps: a static page over the
+The browser buyer UI for NX<->BTC atomic swaps: a static page over the
 [lattice-swap](https://github.com/0xLattice/lattice-swap) browser driver,
 `web/driver`, pinned as the submodule `vendor/lattice-swap`. There is no
 backend. The page keeps its own Bitcoin wallet key in the browser
@@ -17,8 +17,8 @@ The page shows only what the driver exposes. Each screen follows
 - **Fund your wallet** (`step: fund-wallet`): the wallet's address, with
   `need`, `wallet.confirmed` and `wallet.unconfirmed`. If the offer is gone
   (`step: offer-gone`), it says so and you pick another.
-- **Progress** (`swapping`, `finishing`, `asking`, `done`): the amounts and NEX
-  address from `btc_amount`, `nex_amount` less `nex_fee` (the NEX that
+- **Progress** (`swapping`, `finishing`, `asking`, `done`): the amounts and NX
+  address from `btc_amount`, `nex_amount` less `nex_fee` (the NX that
   arrives, as Review's "You get") and `nexAddress`, and four steps
   from `confirmations`, each "n of" `btc_confirmations` or
   `nex_confirmations`. It asks for the recovery file once `backupCovers` is
@@ -79,7 +79,7 @@ swaps share the one directory.
 `npm run build` writes the mainnet page to `dist/`. `npm run build:signet`
 writes the signet page to `dist-signet/`.
 
-Signet swaps trade on mainnet's Nexus: real NEX for test coins worth
+Signet swaps trade on mainnet's Nexus: real NX for test coins worth
 nothing. The driver refuses such an offer unless the buyer's policy sets
 `test_btc_for_mainnet_nex`, so a page built for any network but `bitcoin`
 sets it, and the mainnet page never does.

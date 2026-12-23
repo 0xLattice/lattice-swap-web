@@ -72,7 +72,7 @@ try {
   await header.getByRole('button', { name: 'Swap', exact: true }).click();
   await main.getByText(/best of 1/).waitFor({ timeout: 60_000 });
   await page.getByLabel('You pay').fill(c.btc_amount);
-  await page.getByLabel('Send NEX to').fill(c.nex_address);
+  await page.getByLabel('Send NX to').fill(c.nex_address);
   await main.getByRole('button', { name: 'Swap', exact: true }).click();
   await page.getByRole('heading', { name: 'Review swap' }).waitFor();
   await main.getByRole('button', { name: 'Start swap' }).click();

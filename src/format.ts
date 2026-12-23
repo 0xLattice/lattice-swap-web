@@ -1,10 +1,11 @@
-// Amounts and times as the page shows them. A NEX is 1,000,000 base units;
-// a price is in sat a NEX.
+// Amounts and times as the page shows them. One NX is the smallest unit
+// Nexus has; a price is in sat per 1,000,000 NX.
 
 import type { Offer } from './types';
 
 const SAT = 100_000_000n;
-const BASE = 1_000_000n;
+/** The NX a price is quoted for. */
+export const NX_PER_PRICE = 1_000_000;
 /** About ten minutes a Bitcoin block, as the driver times its deadlines. */
 const BLOCK_MS = 600_000;
 
@@ -19,9 +20,9 @@ export function btc(sats: number): string {
   return decimal(BigInt(sats), SAT, 8);
 }
 
-/** `base` units as NEX, trailing zeros dropped. */
-export function nex(base: number | bigint): string {
-  return decimal(BigInt(base), BASE, 6).replace(/\.?0+$/, '');
+/** `amount` NX, with thousands separators. */
+export function nx(amount: number | bigint): string {
+  return BigInt(amount).toLocaleString('en-US');
 }
 
 /** A BTC amount typed in, as sat; null if it is not one. */
@@ -32,10 +33,10 @@ export function parseBtc(text: string): number | null {
   return sats <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(sats) : null;
 }
 
-/** The base units `sats` buys at `price`, rounded down, as the driver's
+/** The NX `sats` buys at `price`, rounded down, as the driver's
  * `prepare` says; 0 at a price of 0, as `Quote::nex_amount` gives. */
 export function nexFor(sats: number, price: number): bigint {
-  return price === 0 ? 0n : (BigInt(sats) * BASE) / BigInt(price);
+  return price === 0 ? 0n : (BigInt(sats) * BigInt(NX_PER_PRICE)) / BigInt(price);
 }
 
 /** Roughly how long `ms` is. */

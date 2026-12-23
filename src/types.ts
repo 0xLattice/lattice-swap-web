@@ -32,7 +32,7 @@ export interface Status {
   backupCovers: 'wallet' | 'lock';
   /** Taken its offer and not ended: no other swap, and no withdrawal. */
   running: boolean;
-  /** The swap's terms: sat, sat a NEX, and NEX base units: `nex_amount`
+  /** The swap's terms: sat, sat per 1,000,000 NX, and NX: `nex_amount`
    * is what the seller locks, and the claim pays `nex_fee` of it, so the
    * buyer receives `nex_amount - nex_fee`. */
   btc_amount: number;
@@ -42,7 +42,7 @@ export interface Status {
   /** How deep each lock must be. */
   btc_confirmations: number;
   nex_confirmations: number;
-  /** Where the NEX goes; null for a swap recorded before it was kept. */
+  /** Where the NX goes; null for a swap recorded before it was kept. */
   nexAddress: string | null;
   tip: number | null;
   warning: string | null;

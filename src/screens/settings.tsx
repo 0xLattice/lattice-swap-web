@@ -249,7 +249,7 @@ export function Settings({
           <label for="nexus" class="label">
             Nexus read URL
           </label>
-          {server('nexus', 'node', (h) => `You trust ${h} for how deep the seller's NEX lock is: keep amounts small.`)}
+          {server('nexus', 'node', (h) => `You trust ${h} for how deep the seller's NX lock is: keep amounts small.`)}
           <input id="nexus" class="text" value={nexus} onInput={(e) => setNexus(e.currentTarget.value)} />
         </div>
       )}

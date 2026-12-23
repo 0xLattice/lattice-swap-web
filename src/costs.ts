@@ -2,18 +2,16 @@
 //
 // - The lock's own Bitcoin fee, from the buyer's wallet: what `Wallet.need`
 //   asks above the amount.
-// - The claim's Nexus fee, `nex_fee`, from the NEX: the claim moves the
+// - The claim's Nexus fee, `nex_fee`, from the NX: the claim moves the
 //   lock's `nex_amount` less `nex_fee` to the buyer.
-// - Redeem's two `btc_fee` come out of the seller's payout, and the NEX
+// - Redeem's two `btc_fee` come out of the seller's payout, and the NX
 //   lock's `nex_fee` out of the seller's wallet: neither is the buyer's.
 // - If the swap fails, cancel and refund each pay `btc_fee` from the
 //   locked amount: the buyer gets `btc_amount - 2 * btc_fee` back, and the
 //   lock fee stays spent.
 
-import { nexFor } from './format';
+import { nexFor, NX_PER_PRICE } from './format';
 import type { Offer } from './types';
-
-const BASE = 1_000_000;
 
 export interface Costs {
   /** The amount locked, sat. */
@@ -22,25 +20,25 @@ export interface Costs {
   lockFee: number | null;
   /** All that leaves the wallet, sat: the amount and the lock fee. */
   pay: number;
-  /** The claim's Nexus fee, base units, and about what it is worth in sat
+  /** The claim's Nexus fee, NX, and about what it is worth in sat
    * at the offer's price. */
   claimFee: number;
   claimFeeSats: number;
-  /** The NEX that reaches the buyer, base units: the seller's lock less
+  /** The NX that reaches the buyer: the seller's lock less
    * the claim fee. */
   receive: bigint;
-  /** The offer's price and the one paid with every fee, sat a NEX; null
-   * if no NEX arrives. */
+  /** The offer's price and the one paid with every fee, sat per 1,000,000
+   * NX; null if no NX arrives. */
   price: number;
   effective: number | null;
-  /** The share of `pay` that buys no NEX at the offer's price, 0 to 1. */
+  /** The share of `pay` that buys no NX at the offer's price, 0 to 1. */
   feeShare: number;
   /** If the swap fails: what cancel and refund pay, and the sat back. */
   refundFees: number;
   refunded: number;
 }
 
-/** The NEX that reaches the buyer, base units: the seller's lock,
+/** The NX that reaches the buyer: the seller's lock,
  * `nexAmount`, less the claim's `nexFee`; none if the fee takes it all. */
 export function received(nexAmount: number | bigint, nexFee: number): bigint {
   const locked = BigInt(nexAmount);
@@ -52,17 +50,17 @@ export function costs(offer: Offer, amount: number, lockFee: number | null): Cos
   const { btc_fee, nex_fee } = offer.template;
   const receive = received(nexFor(amount, price), nex_fee);
   const pay = amount + (lockFee ?? 0);
-  const worth = (Number(receive) * price) / BASE;
+  const worth = (Number(receive) * price) / NX_PER_PRICE;
   const refundFees = 2 * btc_fee;
   return {
     amount,
     lockFee,
     pay,
     claimFee: nex_fee,
-    claimFeeSats: (nex_fee * price) / BASE,
+    claimFeeSats: (nex_fee * price) / NX_PER_PRICE,
     receive,
     price,
-    effective: receive === 0n ? null : (pay * BASE) / Number(receive),
+    effective: receive === 0n ? null : (pay * NX_PER_PRICE) / Number(receive),
     feeShare: 1 - worth / pay,
     refundFees,
     refunded: Math.max(0, amount - refundFees),

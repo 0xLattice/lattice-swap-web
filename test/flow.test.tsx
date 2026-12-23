@@ -6,7 +6,7 @@ import { DEFAULTS, MemoryStore, Wallet, Buyer, lockFee } from 'lattice-swap-driv
 import { wasm } from 'lattice-swap-driver/wasm.js';
 import { Locks, until } from '../vendor/lattice-swap/web/driver/test/fakes.js';
 import { App, readable } from '../src/app';
-import { nex, parseBtc } from '../src/format';
+import { nx, parseBtc } from '../src/format';
 import { about, costs, percent, sat } from '../src/costs';
 import {
   call,
@@ -42,7 +42,7 @@ async function startSwap(w: World, amount = '0.01') {
   render(<App config={w.config} />);
   await screen.findByText(/best of 1/, {}, WAIT);
   fireEvent.input(screen.getByLabelText('You pay'), { target: { value: amount } });
-  fireEvent.input(screen.getByLabelText('Send NEX to'), { target: { value: w.nexAddress } });
+  fireEvent.input(screen.getByLabelText('Send NX to'), { target: { value: w.nexAddress } });
   click('Swap');
   await screen.findByRole('heading', { name: 'Review swap' }, WAIT);
   // A fresh browser: the lock fee priced from the Esplora's fee rate,
@@ -83,7 +83,7 @@ describe('a swap through the page', () => {
     confirm(w, posted(w)[0]);
     await screen.findByText(/^If the swap stalls, come back by .+ and keep this page open until your refund confirms\./, {}, WAIT);
     const current = () => document.querySelector('li[aria-current="step"]')?.textContent ?? '';
-    await waitFor(() => expect(current()).toMatch(/Seller locks NEX/), WAIT);
+    await waitFor(() => expect(current()).toMatch(/Seller locks NX/), WAIT);
 
     // Withdraw is off while the swap runs.
     tab(/^Wallet/);
@@ -173,13 +173,13 @@ describe('a swap through the page', () => {
     tab(/^Offers/);
     await screen.findByRole('table', {}, WAIT);
     click('Swap');
-    await screen.findByText(/1 NEX =/, {}, WAIT);
+    await screen.findByText(/1,000,000 NX =/, {}, WAIT);
     w.listed.splice(0);
     // The list is read again on coming back to the swap.
     tab(/^Offers/);
     tab(/^Swap$/);
     await screen.findByText('The offer you picked is gone', {}, WAIT);
-    expect(screen.queryByText(/1 NEX =/)).toBeNull();
+    expect(screen.queryByText(/1,000,000 NX =/)).toBeNull();
     expect((within(screen.getByRole('main')).getByRole('button', { name: 'Swap' }) as HTMLButtonElement).disabled).toBe(true);
     click('Pick another offer');
     await screen.findByRole('heading', { name: 'Offers' });
@@ -252,7 +252,7 @@ describe('a swap through the page', () => {
       await screen.findByText('Lock your BTC', {}, WAIT);
       confirm(w, posted(w)[0]);
       const current = () => document.querySelector('li[aria-current="step"]')?.textContent ?? '';
-      await waitFor(() => expect(current()).toMatch(/Seller locks NEX/), WAIT);
+      await waitFor(() => expect(current()).toMatch(/Seller locks NX/), WAIT);
       await new Promise((r) => setTimeout(r, 200));
       expect(run).toHaveBeenCalledTimes(1);
       expect(screen.queryByText(/running already/)).toBeNull();
@@ -297,7 +297,7 @@ describe('a swap through the page', () => {
     render(<App config={w.config} />);
     await screen.findByText(/best of 1/, {}, WAIT);
     fireEvent.input(screen.getByLabelText('You pay'), { target: { value: '0.01' } });
-    fireEvent.input(screen.getByLabelText('Send NEX to'), { target: { value: w.nexAddress } });
+    fireEvent.input(screen.getByLabelText('Send NX to'), { target: { value: w.nexAddress } });
     click('Swap');
     await screen.findByRole('heading', { name: 'Review swap' }, WAIT);
     const { need } = await wallet.need(1_000_000);
@@ -343,7 +343,7 @@ describe('a swap through the page', () => {
       render(<App config={w.config} />);
       await screen.findByText(/Could not resume your swap, trying again: store busy/, {}, WAIT);
       fireEvent.input(screen.getByLabelText('You pay'), { target: { value: '0.01' } });
-      fireEvent.input(screen.getByLabelText('Send NEX to'), { target: { value: w.nexAddress } });
+      fireEvent.input(screen.getByLabelText('Send NX to'), { target: { value: w.nexAddress } });
       await screen.findByText(/best of 1/, {}, WAIT);
       click('Swap');
       await screen.findByRole('heading', { name: 'Review swap' }, WAIT);
@@ -372,11 +372,11 @@ describe('a swap through the page', () => {
     expect((await listOffers(w.config.relays[0], 'regtest', 'genesis')).map((l) => l.text)).toEqual([w.offer]);
     render(<App config={w.config} />);
     await screen.findByText(/best of 1/, {}, WAIT);
-    expect(screen.getByText(/1 NEX = 0\.02000000 BTC/)).toBeTruthy();
+    expect(screen.getByText(/1,000,000 NX = 0\.02000000 BTC/)).toBeTruthy();
     fireEvent.input(screen.getByLabelText('You pay'), { target: { value: '0.01' } });
-    // 0.5 NEX locked, less the claim's Nexus fee.
+    // 500,000 NX locked, less the claim's Nexus fee.
     const { nex_fee } = call('decodeOffer', w.offer).template;
-    expect(screen.getByTestId('quote').textContent).toBe(nex(500_000 - nex_fee));
+    expect(screen.getByTestId('quote').textContent).toBe(nx(500_000 - nex_fee));
   });
 
   test('withdraws the whole balance when no swap runs', async () => {
@@ -393,8 +393,8 @@ describe('a swap through the page', () => {
   });
 });
 
-describe('test coins for mainnet NEX', () => {
-  /** The test offer as a seller on `network` offers mainnet NEX. */
+describe('test coins for mainnet NX', () => {
+  /** The test offer as a seller on `network` offers mainnet NX. */
   const mainnetNex = (w: World, network: string) => {
     const base = JSON.parse(w.offer);
     base.btc_network = network;
@@ -414,13 +414,13 @@ describe('test coins for mainnet NEX', () => {
     expect(mainnet.test_btc_for_mainnet_nex).toBe(false);
     expect(mainnet).toMatchObject({ ...w.config.bounds, btc_amount: POLICY.btc_amount, price: POLICY.price });
 
-    // As the engine judges it: mainnet NEX for signet BTC is taken only
+    // As the engine judges it: mainnet NX for signet BTC is taken only
     // under the opt-in.
     const offer = mainnetNex(w, 'signet');
     expect(refusal(offer, 'signet', signet)).toBeNull();
     const refused = refusal(offer, 'signet', { ...signet, test_btc_for_mainnet_nex: false });
-    expect(refused).toMatch(/^refused: mainnet NEX for signet BTC/);
-    expect(readable(refused!)).toBe('Refused: this offer trades real NEX for signet BTC, which is worth nothing.');
+    expect(refused).toMatch(/^refused: mainnet (NX|NEX) for signet BTC/);
+    expect(readable(refused!)).toBe('Refused: this offer trades real NX for signet BTC, which is worth nothing.');
     expect(readable('refused: anything else')).toBe('refused: anything else');
   });
 
@@ -465,10 +465,10 @@ describe('restore', () => {
     tab(/^Settings/);
     upload(file);
     await screen.findByText('Lock your BTC', {}, WAIT);
-    // The NEX that arrives, as Review's "You get": the lock less the claim's fee.
-    const get = nex(costs(call('decodeOffer', w.offer), sats('0.01'), null).receive);
-    expect(get).toBe('0.4999');
-    expect(screen.getByRole('heading', { name: `0.01000000 BTC → ${get} NEX` })).toBeTruthy();
+    // The NX that arrives, as Review's "You get": the lock less the claim's fee.
+    const get = nx(costs(call('decodeOffer', w.offer), sats('0.01'), null).receive);
+    expect(get).toBe('499,900');
+    expect(screen.getByRole('heading', { name: `0.01000000 BTC → ${get} NX` })).toBeTruthy();
     tab(/^Wallet/);
     expect(screen.getByText(address)).toBeTruthy();
   });
@@ -818,7 +818,7 @@ describe('settings', () => {
 });
 
 describe('several relays', () => {
-  /** Another seller's offer, cheaper than the test offer: 0.01 BTC a NEX. */
+  /** Another seller's offer, cheaper than the test offer: 0.01 BTC per 1,000,000 NX. */
   const cheaper = (offer: string) => signedOffer(offer, '{"price":1000000,"min_btc_amount":10000,"max_btc_amount":1000000}');
   const host = (url: string) => new URL(url).host;
   /** Each row's price and relay. */
@@ -893,7 +893,7 @@ describe('several relays', () => {
     fireEvent.click(await screen.findByText(/your pick/, {}, WAIT));
     expect(screen.getByText('Relay').nextSibling?.textContent).toBe(host(b.url));
     fireEvent.input(screen.getByLabelText('You pay'), { target: { value: '0.01' } });
-    fireEvent.input(screen.getByLabelText('Send NEX to'), { target: { value: w.nexAddress } });
+    fireEvent.input(screen.getByLabelText('Send NX to'), { target: { value: w.nexAddress } });
     click('Swap');
     await screen.findByRole('heading', { name: 'Review swap' }, WAIT);
     click('Start swap');
@@ -1291,7 +1291,7 @@ describe('a punished swap', () => {
   }
 
   /** A swap the seller punished, as the driver's own test plays it: the
-   * buyer's page closed once its lock was out, the seller locked NEX,
+   * buyer's page closed once its lock was out, the seller locked NX,
    * cancelled at t1 and punished t2 later, and the buyer, back to the
    * punish deep, met no seller and ended punished. A copy of the swap as
    * prepared, untaken, waits ahead of it in the store, as swap 00…00. The
@@ -1354,7 +1354,7 @@ describe('a punished swap', () => {
   }
 
   const asks = (w: World) => w.seller.log.filter((message: unknown) => message === 'ShareRequest').length;
-  const ASKING = 'Asking the seller to release your NEX…';
+  const ASKING = 'Asking the seller to release your NX…';
 
   /** A world whose driver reads time off `clock`. */
   async function clocked() {
@@ -1363,7 +1363,7 @@ describe('a punished swap', () => {
     return { w, clock };
   }
 
-  test('a load asks the seller for s once, and claims the NEX with it', async () => {
+  test('a load asks the seller for s once, and claims the NX with it', async () => {
     const { w, clock } = await clocked();
     const { key, sellerPunished } = await punished(w, clock);
     sellerPunished();
